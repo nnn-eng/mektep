@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Цифрлық әлемдегі ақылды бала | Мектепалды сынып</title>
+  <style>
+    :root{
+      --blue:#4f7cff; --blue2:#7ec8ff; --orange:#ffb23f; --green:#35b779;
+      --pink:#ff78aa; --red:#ff6464; --purple:#8b6cff; --dark:#24304f;
+      --paper:#ffffff; --soft:#ffffffdd; --line:#dbe6ff;
+      --shadow:0 16px 38px rgba(36,48,79,.16);
+      --radius:28px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Trebuchet MS","Comic Sans MS",Arial,sans-serif;
+      color:var(--dark);
+      min-height:100vh;
+      background:
+        radial-gradient(circle at 10% 8%, #fff 0 18px, transparent 19px),
+        radial-gradient(circle at 85% 12%, #fff 0 26px, transparent 27px),
+        linear-gradient(135deg,#fff2b8 0%,#dff7ff 45%,#f3e6ff 100%);
+      overflow-x:hidden;
+    }
+    .app{max-width:1180px;margin:0 auto;padding:18px}
+    .topbar{
+      position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border-radius:0 0 26px 26px;
+      padding:12px 16px;box-shadow:0 10px 28px rgba(0,0,0,.08);flex-wrap:wrap;
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
+    .logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--blue2));display:grid;place-items:center;color:white;font-size:30px;box-shadow:var(--shadow)}
+    .pill{background:#fff;border:3px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:900}
+    .progressWrap{height:15px;background:#ecf1ff;border-radius:999px;overflow:hidden;margin:13px 0 8px;border:2px solid white}
+    .progress{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--orange));transition:.35s}
+    .screen{display:none;animation:appear .32s ease}
+    .screen.active{display:block}
+    @keyframes appear{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+    .panel{background:var(--soft);border:4px solid white;border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;overflow:hidden}
+    .hero{min-height:74vh;display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:center}
+    h1{font-size:clamp(34px,5vw,60px);line-height:1.05;margin:10px 0 14px;color:#314178}
+    h2{font-size:clamp(28px,3.5vw,42px);margin:8px 0 14px;color:#314178}
+    h3{font-size:25px;margin:8px 0 12px;color:#314178}
+    p{font-size:20px;line-height:1.45}
+    .badge{display:inline-block;background:#fff0ba;color:#825800;border-radius:999px;padding:8px 14px;font-weight:900}
+    .bigEmoji{font-size:128px;text-align:center;filter:drop-shadow(0 12px 18px rgba(0,0,0,.14));animation:float 3s infinite ease-in-out}
+    @keyframes float{50%{transform:translateY(-12px) rotate(2deg)}}
+    input, textarea{
+      width:100%;padding:15px 18px;border-radius:22px;border:4px solid var(--line);font-size:20px;outline:none;background:white;
+      font-family:inherit;font-weight:800;color:#314178;
+    }
+    textarea{min-height:90px;resize:vertical}
+    .btn{
+      border:0;border-radius:24px;padding:15px 23px;font-size:20px;font-weight:900;cursor:pointer;font-family:inherit;
+      color:white;background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 12px 25px rgba(79,124,255,.32);
+      transition:.18s;margin:6px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .btn:hover{transform:translateY(-2px) scale(1.02)}
+    .btn.yellow{background:linear-gradient(135deg,#ffbd4a,#ff8f00)}
+    .btn.green{background:linear-gradient(135deg,var(--green),#72d99b)}
+    .btn.pink{background:linear-gradient(135deg,var(--pink),#ff9bc0)}
+    .btn.ghost{background:white;color:#314178;border:3px solid var(--line);box-shadow:none}
+    .menuGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:18px;margin-top:18px}
+    .topicCard{
+      min-height:195px;background:white;border:4px solid white;border-radius:30px;padding:20px;box-shadow:var(--shadow);
+      cursor:pointer;transition:.2s;display:flex;flex-direction:column;justify-content:space-between;
+    }
+    .topicCard:hover{transform:translateY(-6px) rotate(-1deg)}
+    .topicIcon{font-size:62px}
+    .topicTitle{font-size:22px;font-weight:900}
+    .topicDesc{font-size:16px;opacity:.82;margin-top:6px}
+    .lessonGrid{display:grid;grid-template-columns:.95fr 1.05fr;gap:18px}
+    .explain{background:white;border-radius:26px;padding:20px;border:4px dashed var(--line)}
+    .taskBox{background:white;border-radius:26px;padding:20px;box-shadow:var(--shadow)}
+    .options{display:grid;gap:12px;margin:14px 0}
+    .option{
+      background:#f7f9ff;border:4px solid var(--line);border-radius:22px;padding:14px 15px;font-size:20px;font-weight:900;
+      cursor:pointer;transition:.15s;text-align:left;font-family:inherit;color:var(--dark);
+    }
+    .option:hover{background:#eef3ff;transform:translateX(4px)}
+    .option.correct{border-color:var(--green);background:#dcffef}
+    .option.wrong{border-color:var(--red);background:#ffe4e4}
+    .feedback{min-height:56px;margin-top:12px;border-radius:22px;padding:14px;font-size:20px;font-weight:900;display:none}
+    .feedback.show{display:block}
+    .feedback.good{background:#dcffef;color:#0f7245}
+    .feedback.bad{background:#ffe4e4;color:#9b2626}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+    .cardBtn{
+      min-height:112px;background:#f8fbff;border:4px solid var(--line);border-radius:24px;padding:12px;
+      display:grid;place-items:center;text-align:center;font-size:19px;font-weight:900;cursor:pointer;font-family:inherit;color:var(--dark);
+    }
+    .cardBtn.selected{background:#fff2bd;border-color:var(--orange)}
+    .cardBtn.done{background:#dcffef;border-color:var(--green)}
+    .columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .drop{
+      min-height:210px;background:#f8fbff;border:4px dashed #bfcaff;border-radius:24px;padding:12px;
+    }
+    .drop h4{text-align:center;font-size:20px;margin:6px 0 10px}
+    .chip{
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;background:white;border:3px solid var(--line);
+      border-radius:999px;padding:10px 14px;font-size:18px;font-weight:900;cursor:pointer;margin:5px;user-select:none;
+    }
+    .chip.selected{background:#fff2bd;border-color:var(--orange)}
+    .chip.small{font-size:16px;padding:8px 11px}
+    .sequence{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+    .seqSlot{
+      flex:1 1 140px;min-height:85px;background:#f8fbff;border:4px dashed #bfcaff;border-radius:22px;
+      display:grid;place-items:center;text-align:center;font-weight:900;padding:8px;
+    }
+    .memoryGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+    .mem{
+      min-height:92px;border:4px solid var(--line);border-radius:22px;background:#f7f9ff;display:grid;place-items:center;
+      font-size:42px;cursor:pointer;transition:.15s;
+    }
+    .mem.open,.mem.done{background:#fff2bd;border-color:var(--orange)}
+    .mem.done{background:#dcffef;border-color:var(--green)}
+    .privacyCard{
+      background:#f8fbff;border:4px solid var(--line);border-radius:22px;padding:14px;margin:8px 0;font-size:19px;font-weight:900;cursor:pointer;
+    }
+    .privacyCard.ok{background:#dcffef;border-color:var(--green)}
+    .privacyCard.no{background:#ffe4e4;border-color:var(--red)}
+    .poster{
+      background:linear-gradient(180deg,#dff7ff,#ffffff);border:4px solid white;border-radius:26px;min-height:260px;padding:16px;position:relative;overflow:hidden;
+    }
+    .poster .sun{position:absolute;right:20px;top:18px;font-size:58px}
+    .poster .kid{position:absolute;left:40px;bottom:35px;font-size:70px}
+    .poster .device{position:absolute;right:60px;bottom:50px;font-size:70px}
+    .posterText{position:absolute;left:18px;right:18px;bottom:8px;background:white;border-radius:18px;padding:10px;font-weight:900;text-align:center}
+    .avatarBox{display:grid;place-items:center;background:linear-gradient(#bdefff,#e9ffd8);min-height:270px;border-radius:26px;border:4px solid white;position:relative;overflow:hidden}
+    .avatar{width:130px;height:175px;position:relative;animation:float 3s infinite ease-in-out}
+    .head{width:72px;height:72px;border-radius:50%;background:#ffd2a6;position:absolute;top:0;left:29px}
+    .hair{width:78px;height:34px;border-radius:38px 38px 10px 10px;background:#3b2b22;position:absolute;top:-2px;left:26px}
+    .body{width:84px;height:80px;border-radius:24px 24px 14px 14px;background:#4f7cff;position:absolute;top:72px;left:23px}
+    .leg1,.leg2{width:26px;height:48px;background:#24304f;position:absolute;top:146px;border-radius:14px}
+    .leg1{left:38px}.leg2{left:68px}.face{position:absolute;top:32px;left:47px;font-size:22px}
+    .finalCard{text-align:center;max-width:820px;margin:20px auto}
+    .stars{font-size:28px;font-weight:900;color:#ff9f1c;word-break:break-word}
+    .navBtns{display:flex;flex-wrap:wrap;justify-content:center;margin-top:18px}
+    .small{font-size:16px;opacity:.84}
+    .confetti{position:fixed;top:-10px;width:12px;height:12px;background:#ffb347;border-radius:50%;animation:fall 1.8s linear forwards;z-index:1000}
+    @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+    @media(max-width:820px){
+      .hero,.lessonGrid,.columns{grid-template-columns:1fr}
+      .bigEmoji{font-size:92px}
+      p{font-size:18px}
+      .memoryGrid{grid-template-columns:repeat(3,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand"><div class="logo">💡</div><span>Цифрлық әлемдегі ақылды бала</span></div>
+      <div class="pill">🎒 Мектепалды сынып</div>
+      <div class="pill">⭐ Ұпай: <span id="score">0</span></div>
+    </div>
+    <div class="progressWrap"><div class="progress" id="progress"></div></div>
+
+    <section id="home" class="screen active">
+      <div class="hero">
+        <div class="panel">
+          <span class="badge">5–6 жастағы балаларға</span>
+          <h1>Ойлан, таңда, дәлелде!</h1>
+         
+          <p><b>Бала аты:</b></p>
+          <input id="childName" placeholder="Мысалы: Айша" maxlength="18"/>
+          <br><br>
+          <button class="btn yellow" onclick="startApp()">🚀 Бастау</button>
+        </div>
+        <div class="panel">
+          <div class="bigEmoji">🧠💻🌈</div>
+         
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="screen">
+      <div class="panel">
+        <h2 id="welcome">Тақырыпты таңда</h2>
+        <p>Әр бөлімде түсіндіру, негізгі тапсырма және қысқа қорытынды сұрақ бар.</p>
+        <div class="menuGrid" id="menuGrid"></div>
+      </div>
+    </section>
+
+    <section id="lesson" class="screen">
+      <div class="panel">
+        <span class="badge" id="lessonBadge">1-бөлім</span>
+        <h2 id="lessonTitle"></h2>
+        <div class="lessonGrid">
+          <div class="explain">
+            <h3>📘 Қысқаша түсіндіру</h3>
+            <p id="lessonText"></p>
+            <div id="visual" class="bigEmoji" style="font-size:90px"></div>
+          </div>
+          <div class="taskBox">
+            <h3>🎮 Негізгі тапсырма</h3>
+            <p id="taskText"></p>
+            <div id="taskArea"></div>
+            <div id="feedback" class="feedback"></div>
+          </div>
+        </div>
+        <div class="taskBox" style="margin-top:18px">
+          <h3>💬 Қорытынды сұрақ</h3>
+          <div class="options" id="reflection"></div>
+        </div>
+        <div class="navBtns">
+          <button class="btn ghost" onclick="showMenu()">🏠 Мәзір</button>
+          <button class="btn green" onclick="nextLesson()">Келесі ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="final" class="screen">
+      <div class="panel finalCard">
+        <div class="bigEmoji">🏆</div>
+        <h2>Сабақ аяқталды!</h2>
+        <p id="finalText"></p>
+        <div class="stars" id="finalStars"></div>
+        <button class="btn yellow" onclick="restart()">🔄 Қайта бастау</button>
+        <button class="btn ghost" onclick="showMenu()">🏠 Мәзірге оралу</button>
+      </div>
+    </section>
+  </div>
+
+<script>
+let score=0, current=0, answered={}, selectedChip=null, seqChoice=null, memOpen=[];
+const topics=[
+  {
+    icon:"👀⏱️", title:"Экран және денсаулық", desc:"Қауіпсіз уақыт, дұрыс отыру",
+    visual:"👀🪑",
+    text:"Цифрлық құрылғы пайдалы, бірақ оны дұрыс қолдану керек. Экранға тым жақын отырсақ, көз шаршайды. Ұзақ отырсақ, денеміз де шаршайды. Сондықтан үзіліс жасап, дұрыс отыру маңызды.",
+    task:"Жағдаятты оқы: бала планшетпен ұзақ отыр. Қандай 2 дұрыс кеңес бересің?",
+    type:"multi",
+    need:2,
+    options:[
+      ["Көзіңді демалдыр", true, "Көзді демалдыру — дұрыс кеңес."],
+      ["Тағы 2 сағат ойна", false, "Ұзақ ойнау денсаулыққа пайдалы емес."],
+      ["Арқаңды тік ұста", true, "Дұрыс отыру денсаулыққа пайдалы."],
+      ["Экранға өте жақын отыр", false, "Экранға жақын отыру көзді шаршатады."]
+    ],
+    refl:["Құрылғыны аз уақыт және дұрыс қолдану керек","Құрылғыны күні бойы қолдану керек","Экранға жақын отыру пайдалы"]
+  },
+  {
+    icon:"🖥️⌨️", title:"Компьютер құрылғылары", desc:"Енгізу мен шығару",
+    visual:"⌨️🖨️",
+    text:"Компьютерде ақпаратты енгізетін және шығаратын құрылғылар бар. Пернетақта, тышқан, микрофон арқылы ақпарат енгіземіз. Монитор, принтер, құлаққап арқылы ақпаратты көреміз немесе естиміз.",
+    task:"Құрылғыларды екі топқа бөл: «енгізу» және «шығару».",
+    type:"sort",
+    items:[
+      ["⌨️ Пернетақта","in"],["🖱️ Тышқан","in"],["🎤 Микрофон","in"],["📷 Камера","in"],
+      ["🖥️ Монитор","out"],["🖨️ Принтер","out"],["🎧 Құлаққап","out"],["🔊 Колонка","out"]
+    ],
+    refl:["Пернетақта — енгізу, монитор — шығару құрылғысы","Принтермен әріп тереміз","Тышқан дыбыс шығарады"]
+  },
+  {
+    icon:"🧩🖼️", title:"Сурет, дыбыс, бейне", desc:"Ақпарат түрлерін ажырату",
+    visual:"🖼️🎵🎬",
+    text:"Ақпарат әртүрлі болады: сурет, дыбыс, бейне, мәтін. Суретті көреміз, дыбысты тыңдаймыз, бейнеде қозғалыс болады. Мәтінді оқимыз немесе әріптер арқылы танимыз.",
+    task:"Әр белгіге сәйкес ақпарат түрін тап.",
+    type:"pair",
+    pairs:[
+      ["🖼️", "Сурет"],["🎵", "Дыбыс"],["🎬", "Бейне"],["🔤", "Мәтін"]
+    ],
+    refl:["Сурет, дыбыс, бейне, мәтін әртүрлі ақпарат","Барлық ақпарат тек ән болады","Бейнеде қозғалыс болмайды"]
+  },
+  {
+    icon:"🔒🌐", title:"Интернетте сақ болу", desc:"Жеке ақпаратты қорғау",
+    visual:"🛡️🌍",
+    text:"Интернетте қызықты дүниелер көп. Бірақ онда сақ болу керек. Үй мекенжайын, телефон нөмірін, құпия сөзді жазуға болмайды. Түсінбеген нәрсені үлкен адамнан сұрау керек.",
+    task:"Карточкаларды белгіле: интернетке жазуға болады ма, болмайды ма?",
+    type:"privacy",
+    cards:[
+      ["Менің үй мекенжайым", false],
+      ["Мен алма жақсы көремін", true],
+      ["Анамның телефон нөмірі", false],
+      ["Менің сүйікті түсім көк", true],
+      ["Құпия сөзім", false],
+      ["Мен сурет салғанды ұнатамын", true]
+    ],
+    refl:["Құпия ақпаратты интернетке жазбаймыз","Құпия сөзді бәріне айтамыз","Мекенжайды ойынға жазамыз"]
+  },
+  {
+    icon:"📁🗂️", title:"Реттеп жинаймыз", desc:"Файл мен бумаға дайындық",
+    visual:"📁⭐",
+    text:"Компьютерде сурет, ән, бейне сияқты заттар ретімен сақталады. Оларды бір жерге жинауға болады. Мысалы, суреттерді «Суреттер» деген бумаға, әндерді «Әндер» деген бумаға жинаймыз.",
+    task:"Заттарды дұрыс бумаға орналастыр.",
+    type:"folder",
+    items:[
+      ["🖼️ Күннің суреті","pic"],["🖼️ Мысық суреті","pic"],["🎵 Ән","song"],["🎵 Домбыра үні","song"],["🎬 Мультфильм","video"],["🎬 Би видеосы","video"]
+    ],
+    refl:["Сурет, ән, бейнені бөлек жинауға болады","Барлығын шатастырып тастау керек","Бума тек ойыншық"]
+  },
+  {
+    icon:"🧠🃏", title:"Есте сақта", desc:"Цифрлық белгілер ойыны",
+    visual:"🧠💡",
+    text:"Цифрлық әлемде белгілер көп: телефон, компьютер, құлаққап, камера. Белгілерді есте сақтау баланың зейінін дамытады. Бірдей белгілерді табу үшін мұқият қарау керек.",
+    task:"Бірдей белгілерді тап. Барлық жұпты аш.",
+    type:"memory",
+    symbols:["💻","📱","🎧","📷","⌨️","🖱️"],
+    refl:["Белгілерді есте сақтап, жұп табамын","Есте сақтамаймын","Барлық белгі бірдей"]
+  },
+  {
+    icon:"🧭✅", title:"Дұрыс шешім қабылдау", desc:"Қауіпсіз жағдаяттар",
+    visual:"🤔✅",
+    text:"Кейде цифрлық құрылғыны қолданғанда шешім қабылдау керек. Егер бейтаныс терезе шықса, бала өзі баспай, үлкен адамнан сұрайды. Егер құрылғы қызып кетсе, оны біраз демалдырады.",
+    task:"Жағдаят бойынша дұрыс әрекетті таңда.",
+    type:"scenarios",
+    scenarios:[
+      {
+        q:"Экранда түсініксіз терезе шықты. Не істейсің?",
+        options:[["Өзім баса беремін",false],["Үлкен адамнан сұраймын",true],["Қорқып жылаймын",false]]
+      },
+      {
+        q:"Телефон қатты қызып кетті. Не істейсің?",
+        options:[["Оны біраз демалдырамын",true],["Жастықтың астына қоямын",false],["Суға саламын",false]]
+      },
+      {
+        q:"Құлаққаптағы дыбыс өте қатты. Не істейсің?",
+        options:[["Дыбысын бәсеңдетемін",true],["Одан да қатты қыламын",false],["Күні бойы тыңдаймын",false]]
+      }
+    ],
+    refl:["Күмәнді жағдайда үлкеннен сұраймын","Барлық батырманы баса беремін","Қызған телефонды суға саламын"]
+  },
+  {
+    icon:"🎨📢", title:"Қауіпсіздік постері", desc:"Шығармашылық тапсырма",
+    visual:"🎨🛡️",
+    text:"Балалар өз ойларын сурет және қысқа сөз арқылы жеткізе алады. Қауіпсіздік постері — басқаларға пайдалы ереже айту тәсілі. Мысалы: «Көзді сақта!», «Құпия сөзді айтпа!»",
+    task:"Постер жаса: ереже таңда, түс таңда және постеріңді сақта.",
+    type:"poster",
+    refl:["Қауіпсіздік ережесін суретпен жеткізе аламын","Құпия сөзді постерге жазамын","Қауіпсіздік керек емес"]
+  },
+  {
+    icon:"🙂🎨", title:"Цифрлық досым", desc:"Кейіпкер жасау",
+    visual:"🙂🌈",
+    text:"Цифрлық дос — балаға қауіпсіз ережелерді еске салатын кейіпкер. Оны бояп, ат қойып, қандай кеңес айтатынын таңдауға болады.",
+    task:"Кейіпкерді бояп, оған ат қой және кеңес таңда.",
+    type:"avatar",
+    refl:["Кейіпкерім қауіпсіздік кеңесін айта алады","Кейіпкер құрылғыны сындыруға үйретеді","Кейіпкер құпия сөз сұрайды"]
+  },
+  {
+    icon:"🏁⭐", title:"Қорытынды сынақ", desc:"Барлығын қайталау",
+    visual:"🏆",
+    text:"Енді барлық білімді тексереміз. Бұл бөлімде бірнеше сұраққа жауап бересің. Мұқият ойлан, қауіпсіз әрі дұрыс жауапты таңда.",
+    task:"Қорытынды викторинадан өт.",
+    type:"quiz",
+    questions:[
+      ["Экранға қалай отырамыз?", [["Өте жақын",false],["Дұрыс қашықтықта",true],["Қараңғыда",false]]],
+      ["Құпия сөзді кімге айтуға болады?", [["Бейтанысқа",false],["Ешкімге айтпаймын",true],["Ойынға жазамын",false]]],
+      ["Әнді немен тыңдаймыз?", [["Құлақпен",true],["Көзбен",false],["Қасықпен",false]]],
+      ["Суреттерді қайда жинаймыз?", [["Суреттер бумасына",true],["Суға",false],["Аяқ киімге",false]]],
+      ["Түсініксіз терезе шықса не істейміз?", [["Үлкеннен сұраймыз",true],["Баса береміз",false],["Құрылғыны лақтырамыз",false]]]
+    ],
+    refl:["Мен цифрлық қауіпсіздікті түсіндім","Мен ештеңе түсінбедім","Қауіпсіздік маңызды емес"]
+  }
+];
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateScore(){document.getElementById('score').textContent=score}
+function addScore(key, pts=1){
+  if(!answered[key]){
+    score+=pts; answered[key]=true; updateScore(); updateProgress(); confetti();
+  }
+}
+function updateProgress(){
+  const max=topics.length*2;
+  const percent=Math.round((Object.keys(answered).length/max)*100);
+  document.getElementById('progress').style.width=Math.min(percent,100)+"%";
+}
+function startApp(){
+  const name=document.getElementById('childName').value.trim() || "Досым";
+  document.getElementById('welcome').textContent="Сәлем, "+name+"! Тапсырма таңда";
+  buildMenu(); show('menu');
+}
+function buildMenu(){
+  const grid=document.getElementById('menuGrid'); grid.innerHTML="";
+  topics.forEach((t,i)=>{
+    const card=document.createElement('div'); card.className='topicCard'; card.onclick=()=>openLesson(i);
+    card.innerHTML=`<div class="topicIcon">${t.icon}</div><div><div class="badge">${i+1}-бөлім</div><div class="topicTitle">${t.title}</div><div class="topicDesc">${t.desc}</div></div>`;
+    grid.appendChild(card);
+  });
+}
+function showMenu(){show('menu')}
+function openLesson(i){
+  current=i; const t=topics[i];
+  document.getElementById('lessonBadge').textContent=(i+1)+"-бөлім";
+  document.getElementById('lessonTitle').textContent=t.title;
+  document.getElementById('lessonText').textContent=t.text;
+  document.getElementById('visual').textContent=t.visual;
+  document.getElementById('taskText').textContent=t.task;
+  const f=document.getElementById('feedback'); f.className='feedback'; f.textContent='';
+  buildTask(t,i); buildReflection(t,i); show('lesson');
+}
+function feedback(kind,msg){
+  const f=document.getElementById('feedback');
+  f.className='feedback show '+kind; f.textContent=msg;
+}
+function buildReflection(t,i){
+  const ref=document.getElementById('reflection'); ref.innerHTML="";
+  t.refl.forEach((r,idx)=>{
+    const b=document.createElement('button'); b.className='option'; b.textContent=r;
+    b.onclick=()=>{
+      [...ref.children].forEach(x=>x.disabled=true);
+      if(idx===0){b.classList.add('correct'); feedback('good','Керемет! Дұрыс қорытынды.'); addScore('ref'+i)}
+      else{b.classList.add('wrong'); feedback('bad','Қайта ойлан. Ең қауіпсіз жауапты таңда.')}
+    };
+    ref.appendChild(b);
+  });
+}
+function buildTask(t,i){
+  selectedChip=null; seqChoice=null; memOpen=[];
+  const area=document.getElementById('taskArea'); area.innerHTML="";
+  if(t.type==='multi'){
+    let chosen=0, correct=0;
+    const wrap=document.createElement('div'); wrap.className='options';
+    t.options.forEach((o,idx)=>{
+      const b=document.createElement('button'); b.className='option'; b.textContent=o[0];
+      b.onclick=()=>{
+        if(b.disabled) return;
+        chosen++; b.disabled=true;
+        if(o[1]){correct++; b.classList.add('correct'); feedback('good','Дұрыс кеңес!')}
+        else{b.classList.add('wrong'); feedback('bad','Бұл кеңес қауіпсіз емес.')}
+        if(chosen>=t.need){
+          [...wrap.children].forEach(x=>x.disabled=true);
+          if(correct===t.need){feedback('good','🌟 Екі дұрыс кеңесті таптың!'); addScore('task'+i)}
+          else feedback('bad','Екі дұрыс кеңесті табу керек еді. Келесі жолы мұқият таңда.');
+        }
+      };
+      wrap.appendChild(b);
+    });
+    area.appendChild(wrap);
+  }
+  if(t.type==='choice'){
+    createChoice(area,t.options,'task'+i);
+  }
+  if(t.type==='sort' || t.type==='folder'){
+    const labels=t.type==='sort'? {in:"📥 Енгізу",out:"📤 Шығару"} : {pic:"🖼️ Суреттер",song:"🎵 Әндер",video:"🎬 Бейнелер"};
+    const chips=document.createElement('div');
+    t.items.forEach(it=>{
+      const c=document.createElement('span'); c.className='chip'; c.textContent=it[0]; c.dataset.kind=it[1];
+      c.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('selected')); c.classList.add('selected'); selectedChip=c;};
+      chips.appendChild(c);
+    });
+    area.appendChild(chips);
+    const cols=document.createElement('div'); cols.className='columns';
+    Object.keys(labels).forEach(k=>{
+      const d=document.createElement('div'); d.className='drop'; d.dataset.kind=k; d.innerHTML=`<h4>${labels[k]}</h4>`;
+      d.onclick=()=>{
+        if(!selectedChip){feedback('bad','Алдымен бір затты таңда.'); return}
+        if(selectedChip.dataset.kind===d.dataset.kind){
+          d.appendChild(selectedChip); selectedChip.classList.remove('selected'); selectedChip.onclick=null; selectedChip=null;
+          feedback('good','Дұрыс орналастырдың!');
+          if(!area.querySelector('.chip[style=""]') && [...area.querySelectorAll('.chip')].every(c=>c.parentElement.className==='drop')){
+            addScore('task'+i); feedback('good','🌟 Барлығын дұрыс топтастырдың!');
+          }
+        }else feedback('bad','Бұл басқа топқа жатады. Қайта ойланып көр.');
+      };
+      cols.appendChild(d);
+    });
+    area.appendChild(cols);
+  }
+  if(t.type==='pair'){
+    let left=null, done=0;
+    const icons=document.createElement('div'); icons.className='cards';
+    t.pairs.forEach((p,idx)=>{
+      const b=document.createElement('button'); b.className='cardBtn'; b.textContent=p[0]; b.dataset.answer=p[1]; b.onclick=()=>{left=b; document.querySelectorAll('.cardBtn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected');};
+      icons.appendChild(b);
+    });
+    const names=document.createElement('div'); names.className='cards';
+    ["Сурет","Дыбыс","Бейне","Мәтін"].forEach(n=>{
+      const b=document.createElement('button'); b.className='cardBtn'; b.textContent=n;
+      b.onclick=()=>{
+        if(!left){feedback('bad','Алдымен белгі таңда.');return}
+        if(left.dataset.answer===n){
+          left.classList.add('done'); b.classList.add('done'); left.disabled=true; b.disabled=true; left=null; done++;
+          feedback('good','Дұрыс жұп!');
+          if(done===t.pairs.length){addScore('task'+i); feedback('good','🌟 Барлық жұпты таптың!')}
+        }else feedback('bad','Бұл жұп сәйкес емес.');
+      };
+      names.appendChild(b);
+    });
+    area.appendChild(icons); area.appendChild(names);
+  }
+  if(t.type==='privacy'){
+    let marked=0, right=0;
+    t.cards.forEach((c,idx)=>{
+      const div=document.createElement('div'); div.className='privacyCard';
+      div.innerHTML=`${c[0]}<br><button class="btn green" style="font-size:16px;padding:9px 12px" onclick="privacyAnswer(this,${c[1]},true,${i})">Болады</button><button class="btn pink" style="font-size:16px;padding:9px 12px" onclick="privacyAnswer(this,${c[1]},false,${i})">Болмайды</button>`;
+      area.appendChild(div);
+    });
+  }
+  if(t.type==='memory'){
+    const arr=[...t.symbols,...t.symbols].sort(()=>Math.random()-.5);
+    const grid=document.createElement('div'); grid.className='memoryGrid';
+    arr.forEach((s,idx)=>{
+      const b=document.createElement('div'); b.className='mem'; b.textContent='❔'; b.dataset.val=s; b.dataset.idx=idx;
+      b.onclick=()=>memoryClick(b,i);
+      grid.appendChild(b);
+    });
+    area.appendChild(grid);
+  }
+  if(t.type==='scenarios'){
+    scenarioIndex=0; scenarioCorrect=0; renderScenario(area,t,i);
+  }
+  if(t.type==='poster'){
+    area.innerHTML=`
+      <div class="poster" id="poster">
+        <div class="sun">☀️</div><div class="kid">🧒</div><div class="device">💻</div>
+        <div class="posterText" id="posterText">Көзді сақта!</div>
+      </div>
+      <p><b>Ереже таңда:</b></p>
+      <div class="cards">
+        <button class="cardBtn" onclick="setPoster('Көзді сақта!')">👀 Көзді сақта!</button>
+        <button class="cardBtn" onclick="setPoster('Құпия сөзді айтпа!')">🔒 Құпия сөзді айтпа!</button>
+        <button class="cardBtn" onclick="setPoster('Суды құрылғыдан алыс қой!')">💧 Суды алыс қой!</button>
+      </div>
+      <button class="btn green" onclick="finishPoster(${i})">✅ Постер дайын</button>
+    `;
+  }
+  if(t.type==='avatar'){
+    area.innerHTML=`
+      <div class="avatarBox">
+        <div class="avatar">
+          <div class="hair" id="hair"></div><div class="head"><div class="face">😊</div></div>
+          <div class="body" id="body"></div><div class="leg1"></div><div class="leg2"></div>
+        </div>
+      </div>
+      <p><b>Шаш түсі:</b></p>
+      <span class="chip" onclick="setColor('hair','#3b2b22')">⚫ Қара</span>
+      <span class="chip" onclick="setColor('hair','#ffb347')">🟡 Сары</span>
+      <span class="chip" onclick="setColor('hair','#8b4513')">🟤 Қоңыр</span>
+      <p><b>Киім түсі:</b></p>
+      <span class="chip" onclick="setColor('body','#4f7cff')">🔵 Көк</span>
+      <span class="chip" onclick="setColor('body','#ff6464')">🔴 Қызыл</span>
+      <span class="chip" onclick="setColor('body','#35b779')">🟢 Жасыл</span>
+      <p><b>Кейіпкер аты:</b></p>
+      <input id="avatarName" placeholder="Мысалы: Ақылды Дос"/>
+      <p><b>Кеңес таңда:</b></p>
+      <select id="avatarAdvice" style="width:100%;padding:14px;border-radius:18px;border:4px solid var(--line);font-size:19px;font-weight:900">
+        <option>Көзді демалдыр!</option>
+        <option>Құпия сөзді айтпа!</option>
+        <option>Құрылғыны ұқыпты ұста!</option>
+      </select>
+      <button class="btn green" onclick="finishAvatar(${i})">✅ Досым дайын</button>
+    `;
+  }
+  if(t.type==='quiz'){
+    quizIndex=0; quizCorrect=0; renderQuiz(area,t,i);
+  }
+}
+function createChoice(area, options, key){
+  const wrap=document.createElement('div'); wrap.className='options';
+  options.forEach(o=>{
+    const b=document.createElement('button'); b.className='option'; b.textContent=o[0];
+    b.onclick=()=>{
+      [...wrap.children].forEach(x=>x.disabled=true);
+      if(o[1]){b.classList.add('correct'); feedback('good','🌟 Дұрыс!'); addScore(key)}
+      else{b.classList.add('wrong'); feedback('bad','Қайта ойлан. Бұл қауіпсіз немесе дұрыс жауап емес.')}
+    };
+    wrap.appendChild(b);
+  });
+  area.appendChild(wrap);
+}
+function privacyAnswer(btn, actualCan, chosenCan, i){
+  const card=btn.closest('.privacyCard');
+  if(card.dataset.done) return;
+  card.dataset.done='1';
+  [...card.querySelectorAll('button')].forEach(b=>b.disabled=true);
+  if(actualCan===chosenCan){card.classList.add('ok'); feedback('good','Дұрыс белгіледің!')}
+  else{card.classList.add('no'); feedback('bad','Бұл жерде жеке ақпаратты қорғау керек.')}
+  const all=[...document.querySelectorAll('.privacyCard')];
+  if(all.every(x=>x.dataset.done)){
+    const ok=all.filter(x=>x.classList.contains('ok')).length;
+    if(ok>=5){addScore('task'+i); feedback('good','🌟 Өте жақсы! Сен интернетте сақ болуды білесің.')}
+    else feedback('bad','Кейбір карточкалар қате болды. Мұғаліммен бірге талда.');
+  }
+}
+function memoryClick(b,i){
+  if(b.classList.contains('done') || b.classList.contains('open') || memOpen.length===2) return;
+  b.textContent=b.dataset.val; b.classList.add('open'); memOpen.push(b);
+  if(memOpen.length===2){
+    setTimeout(()=>{
+      if(memOpen[0].dataset.val===memOpen[1].dataset.val){
+        memOpen.forEach(x=>x.classList.add('done')); feedback('good','Жұп табылды!');
+        if([...document.querySelectorAll('.mem')].every(x=>x.classList.contains('done'))){addScore('task'+i); feedback('good','🌟 Барлық жұпты таптың!')}
+      }else{
+        memOpen.forEach(x=>{x.classList.remove('open'); x.textContent='❔'}); feedback('bad','Бұл жұп емес. Есте сақтап көр.');
+      }
+      memOpen=[];
+    },650);
+  }
+}
+let scenarioIndex=0, scenarioCorrect=0, quizIndex=0, quizCorrect=0;
+function renderScenario(area,t,i){
+  const s=t.scenarios[scenarioIndex];
+  area.innerHTML=`<p><b>${scenarioIndex+1}/${t.scenarios.length}.</b> ${s.q}</p><div class="options" id="scOpts"></div>`;
+  const opts=document.getElementById('scOpts');
+  s.options.forEach(o=>{
+    const b=document.createElement('button'); b.className='option'; b.textContent=o[0];
+    b.onclick=()=>{
+      if(o[1]){scenarioCorrect++; b.classList.add('correct'); feedback('good','Дұрыс шешім!')}
+      else{b.classList.add('wrong'); feedback('bad','Бұл қауіпсіз шешім емес.')}
+      [...opts.children].forEach(x=>x.disabled=true);
+      setTimeout(()=>{
+        scenarioIndex++;
+        if(scenarioIndex<t.scenarios.length) renderScenario(area,t,i);
+        else{
+          if(scenarioCorrect>=2){addScore('task'+i); feedback('good','🌟 Жағдаяттарды жақсы шештің!')}
+          else feedback('bad','Жағдаяттарды мұғаліммен бірге қайта талда.');
+        }
+      },850);
+    };
+    opts.appendChild(b);
+  });
+}
+function setPoster(text){document.getElementById('posterText').textContent=text; feedback('good','Ереже таңдалды. Енді постерді сақта.')}
+function finishPoster(i){feedback('good','🌟 Постер дайын! Сен қауіпсіздік ережесін көрсете алдың.'); addScore('task'+i)}
+function setColor(part,color){document.getElementById(part).style.background=color}
+function finishAvatar(i){
+  const n=document.getElementById('avatarName').value.trim() || "Ақылды Дос";
+  const a=document.getElementById('avatarAdvice').value;
+  feedback('good','🌟 '+n+' дайын! Оның кеңесі: '+a);
+  addScore('task'+i);
+}
+function renderQuiz(area,t,i){
+  const q=t.questions[quizIndex];
+  area.innerHTML=`<p><b>${quizIndex+1}/${t.questions.length}.</b> ${q[0]}</p><div class="options" id="quizOpts"></div>`;
+  const opts=document.getElementById('quizOpts');
+  q[1].forEach(o=>{
+    const b=document.createElement('button'); b.className='option'; b.textContent=o[0];
+    b.onclick=()=>{
+      if(o[1]){quizCorrect++; b.classList.add('correct'); feedback('good','Дұрыс!')}
+      else{b.classList.add('wrong'); feedback('bad','Қате. Қауіпсіз жауапты таңдауды үйренеміз.')}
+      [...opts.children].forEach(x=>x.disabled=true);
+      setTimeout(()=>{
+        quizIndex++;
+        if(quizIndex<t.questions.length) renderQuiz(area,t,i);
+        else{
+          if(quizCorrect>=4){addScore('task'+i,2); feedback('good','🏆 Қорытынды сынақ өте жақсы өтті!')}
+          else if(quizCorrect>=3){addScore('task'+i); feedback('good','Жақсы нәтиже! Тағы қайталауға болады.')}
+          else feedback('bad','Қайталау керек. Мұғаліммен бірге тағы ойнап көр.');
+        }
+      },850);
+    };
+    opts.appendChild(b);
+  });
+}
+function nextLesson(){ if(current<topics.length-1) openLesson(current+1); else finish(); }
+function finish(){
+  const max=topics.length*2+1;
+  let msg=score>=17?"Өте жоғары нәтиже! Бала цифрлық қауіпсіздікті жақсы түсінді.":score>=12?"Жақсы нәтиже! Кейбір бөлімдерді тағы қайталауға болады.":"Бастапқы деңгей. Мұғаліммен бірге қайта орындаған дұрыс.";
+  document.getElementById('finalText').textContent=`Жиналған ұпай: ${score}. ${msg}`;
+  document.getElementById('finalStars').textContent="⭐".repeat(Math.max(1,Math.min(score,18)));
+  show('final'); confetti(); confetti(); confetti();
+}
+function restart(){score=0;current=0;answered={};updateScore();updateProgress();document.getElementById('childName').value='';show('home')}
+function confetti(){
+  for(let i=0;i<18;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=['#ffb347','#4f7cff','#35b779','#ff6464','#8b6cff'][Math.floor(Math.random()*5)];
+    c.style.animationDelay=(Math.random()*0.35)+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),2200);
+  }
+}
+</script>
+</body>
+</html>
